@@ -9600,3 +9600,354 @@ html body.la-playlist-detail{overflow-x:clip!important;overflow-y:visible!import
  applyAll();kick();
 })();
 </script>
+
+<!-- ===== Lunar Aurora · v5: referencias Mochy (menús, transiciones, Water/Silver, idioma) ===== -->
+<style id="la-v5-css">
+/* ---------- Sin dock inferior: su animación pasa a las pestañas de arriba ---------- */
+.la-bottom-nav{display:none!important}
+:root{--la-menu-height:0px!important;--la-bottom-nav-h:0px!important}
+.nav{position:relative!important}
+.nav .v5-pill{position:absolute;z-index:0;left:0;top:50%;height:calc(100% - 10px);width:var(--v5-w,80px);border-radius:999px;pointer-events:none;
+  transform:translate(var(--v5-x,0px),-50%);transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .45s cubic-bezier(.22,1,.36,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.28));border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 6px 18px rgba(40,50,90,.16),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+:root[data-resolved-theme="dark"] .nav .v5-pill,:root[data-appearance="black"] .nav .v5-pill,:root[data-appearance="aurora"] .nav .v5-pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border-color:rgba(255,255,255,.22)}
+.nav button{position:relative;z-index:1;transition:color .3s ease,transform .45s cubic-bezier(.34,1.45,.5,1)!important}
+html body .nav button.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important;transform:scale(1.04)}
+/* ---------- Reproductor: menú lateral con etiquetas (como la referencia) ---------- */
+html body #auPoster .au-menu-btn,html body #auPoster #laPosterExit{display:none!important}
+html body #auPoster[data-style="poster"] .au-close .chev{display:block!important}
+html body #auPoster[data-style="poster"] .au-close .gr{display:none!important}
+#auPoster .v5-flybtn{position:absolute;z-index:8;top:calc(10px + var(--au-safe-t,0px));right:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .35s cubic-bezier(.34,1.45,.5,1)}
+#auPoster .v5-flybtn svg{width:22px;height:22px}
+#auPoster.v5-fly .v5-flybtn{transform:rotate(180deg)}
+#auPoster .v5-scrim{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#auPoster.v5-fly .v5-scrim{opacity:1;pointer-events:auto}
+#auPoster .v5-fly{position:absolute;z-index:8;right:14px;top:calc(64px + var(--au-safe-t,0px));display:flex;flex-direction:column;gap:12px;pointer-events:none}
+#auPoster .v5-fly button{display:flex;align-items:center;justify-content:flex-end;gap:12px;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.35);
+  opacity:0;transform:translateX(24px);transition:opacity .25s ease,transform .4s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i) * 28ms)}
+#auPoster .v5-fly button i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#auPoster .v5-fly button i svg{width:20px;height:20px}
+#auPoster .v5-fly button.on i{background:rgba(255,255,255,.4)}
+#auPoster.v5-fly .v5-fly{pointer-events:auto}
+#auPoster.v5-fly .v5-fly button{opacity:1;transform:none}
+/* Letra girada (Rotate) */
+#auPoster.v5-rot .au-lyrics{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:82vh;height:76vw;transform:translate(-50%,-50%) rotate(90deg);z-index:6}
+#auPoster.v5-rot .au-arcwrap,#auPoster.v5-rot .au-cover{opacity:.25}
+/* ---------- Puntos de espera en partes sin letra ---------- */
+#auPoster .v5-dots{position:absolute;z-index:4;left:24px;top:57%;display:flex;gap:9px;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .4s ease,transform .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#auPoster .v5-dots b{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,calc(.28 + var(--f,0) * .72));transform:scale(calc(.85 + var(--f,0) * .3));animation:v5Breath 2.4s ease-in-out infinite}
+#auPoster .v5-dots b:nth-child(2){animation-delay:.25s}#auPoster .v5-dots b:nth-child(3){animation-delay:.5s}
+@keyframes v5Breath{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}}
+#auPoster.v5-gap .v5-dots{opacity:1;transform:none}
+#auPoster.v5-gap .au-lyrics{opacity:.22;transition:opacity .4s ease}
+#auPoster .au-lyrics{transition:opacity .4s ease}
+#auPoster[data-align="center"] .v5-dots{left:50%;transform:translateX(-50%)}
+/* ---------- Transición entre canciones: desenfoque y fundido ---------- */
+#auPoster.v5-swap .au-cover,#auPoster.v5-swap .au-bg{animation:v5Swap .9s cubic-bezier(.22,1,.36,1)}
+#auPoster.v5-swap .au-lyrics,#auPoster.v5-swap .au-meta{animation:v5Rise .7s cubic-bezier(.22,1,.36,1)}
+@keyframes v5Swap{from{filter:blur(24px) saturate(1.3);opacity:.35;transform:scale(1.08)}to{filter:none;opacity:1;transform:none}}
+@keyframes v5Rise{from{opacity:0;filter:blur(8px);transform:translateY(16px)}to{opacity:1;filter:none;transform:none}}
+.v5-swap-mini #miniPlayer .thumb,.v5-swap-mini #miniPlayer img{animation:v5Swap .7s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){#auPoster.v5-swap *,.v5-swap-mini *{animation:none!important}}
+/* ---------- Water realista: cáusticas de luz en movimiento, sin burbujas ---------- */
+#v5Water{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
+:root[data-appearance="water"] #v5Water{opacity:1}
+:root[data-appearance="water"] .la-bubbles,:root[data-appearance="water"] .la-caustics,:root[data-appearance="water"] .mochy-ambient{display:none!important}
+html:root[data-appearance="water"] body::before,html:root[data-appearance="water"] body::after{opacity:0!important}
+html:root[data-appearance="water"]{background:#0b3a52!important}
+html:root[data-appearance="water"] body{background:transparent!important}
+:root[data-appearance="water"] .page:not(#player):not(#equalizer):not(#settings),
+:root[data-appearance="water"] .settings-card,:root[data-appearance="water"] .panel,:root[data-appearance="water"] .song,:root[data-appearance="water"] .top{background:rgba(200,240,255,.10)!important;border-color:rgba(255,255,255,.32)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,30,50,.25)!important}
+:root[data-appearance="water"] .page,:root[data-appearance="water"] .top,:root[data-appearance="water"] .settings-card{color:#eafaff}
+/* ---------- Silver con alma: metal cepillado, reflejo que sigue el movimiento ---------- */
+#v5Silver{position:fixed;inset:-20%;z-index:30;pointer-events:none;opacity:0;transition:opacity .8s ease;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 44%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.5) 56%,transparent 70%);
+  transform:translate3d(calc(var(--sx,0) * 18%),calc(var(--sy,0) * 8%),0) rotate(calc(var(--sx,0) * 6deg));mix-blend-mode:soft-light;animation:v5Sheen 16s ease-in-out infinite alternate}
+@keyframes v5Sheen{from{background-position:-30vw 0}to{background-position:30vw 0}}
+:root[data-appearance="silver"] #v5Silver{opacity:.75}
+html:root[data-appearance="silver"] body{background:transparent!important}
+html:root[data-appearance="silver"]{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px),
+  radial-gradient(120% 70% at 20% 0%,#f4f6f9 0%,#c9ced6 45%,#9aa1ac 100%)!important}
+:root[data-appearance="silver"] .page:not(#player):not(#equalizer):not(#settings),
+:root[data-appearance="silver"] .settings-card,:root[data-appearance="silver"] .panel{
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),linear-gradient(160deg,rgba(255,255,255,.78),rgba(214,219,227,.62) 48%,rgba(246,248,250,.74))!important;
+  border-color:rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,128,140,.25),0 14px 34px rgba(70,78,92,.18)!important}
+:root[data-appearance="silver"] .primary{background:linear-gradient(180deg,#fdfdfe,#c7ccd4 52%,#e9ecf0)!important;color:#1d232c!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(60,66,78,.2)!important}
+@media (prefers-reduced-motion:reduce){#v5Silver{animation:none}}
+html:root[data-appearance="water"] .nav button:not(.active){color:rgba(235,250,255,.92)!important;background:rgba(255,255,255,.08)!important}
+html:root[data-appearance="water"] .nav button.active{color:#063a52!important}
+/* ---------- Ajustes: recomendado, tarjetas de Audio, iconos ---------- */
+#settings:not(.sl-home) .v5-reco{display:none}
+.v5-reco{margin:12px 0;padding:14px 14px 6px;border-radius:24px;background:var(--surface,#fff);border:1px solid var(--line,#e7e8ed)}
+.v5-reco h4{margin:0 0 6px;font-size:12.5px;font-weight:700;opacity:.6}
+.v5-reco button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;text-align:left;color:inherit;background:none;border:0}
+.v5-reco button+button{border-top:1px solid var(--line,rgba(120,125,160,.15))}
+.v5-reco button i{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--la-accent-soft,rgba(120,120,220,.14));color:var(--la-accent,#6d6af0)}
+.v5-reco button i svg{width:20px;height:20px}
+.v5-reco strong{display:block;font-size:15px}.v5-reco small{display:block;font-size:12px;opacity:.6;margin-top:2px}
+:root[data-resolved-theme="dark"] .v5-reco{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.v5-cards{display:grid;gap:10px;margin:6px 0 14px}
+.v5-card{position:relative;overflow:hidden;min-height:96px;padding:16px 18px;border-radius:24px;text-align:left;color:inherit;background:var(--surface,#fff);border:1px solid var(--line,#e7e8ed);transition:transform .2s ease}
+.v5-card:active{transform:scale(.98)}
+.v5-card small{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;opacity:.55;text-transform:uppercase}
+.v5-card small:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.v5-card strong{display:block;margin-top:14px;font-size:24px;font-weight:850;letter-spacing:-.03em}
+.v5-card svg.art{position:absolute;right:-6px;top:-4px;width:120px;height:110px;opacity:.28;stroke:currentColor;fill:none;stroke-width:3}
+:root[data-resolved-theme="dark"] .v5-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.mbadge.v5-ic svg{width:18px;height:18px;display:block}
+/* ---------- Idioma ---------- */
+.v5-lang{display:flex;gap:8px}
+.v5-lang button{flex:1;padding:10px 12px;border-radius:14px;font-weight:700;color:inherit;background:rgba(120,125,160,.1);border:1px solid transparent}
+.v5-lang button.on{background:var(--la-accent-soft,rgba(120,120,220,.16));border-color:var(--la-accent,#6d6af0);color:var(--la-accent,inherit)}
+</style>
+<script id="la-v5-js">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const ls={get(k,f){try{return localStorage.getItem('la-'+k)??f}catch{return f}},set(k,v){try{localStorage.setItem('la-'+k,String(v))}catch{}}};
+ const toast=m=>{try{(window.pToast||window.toast||(()=>{}))(m)}catch(_){}};
+ const html=document.documentElement;
+ const S=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ const ICO={
+  up:S('<path d="m6 15 6-6 6 6"/>'),lyrics:S('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15h8"/>'),queue:S('<path d="M4 7h11M4 12h11M4 17h7"/><path d="M17 14v6l4-3z"/>'),
+  shuffle:S('<path d="M16 4h4v4"/><path d="M4 20 20 4"/><path d="M20 16v4h-4"/><path d="m15 15 5 5"/><path d="M4 4l5 5"/>'),repeat:S('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'),
+  more:S('<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'),rotate:S('<rect x="5" y="3" width="14" height="18" rx="3" transform="rotate(45 12 12)"/>'),
+  edit:S('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  play:S('<path d="M8 5.5v13l10.5-6.5z"/>'),note:S('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+  globe:S('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/>'),folder:S('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  sparkle:S('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),eq:S('<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="14" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="15" r="2"/>'),
+  bt:S('<path d="m7 7 10 10-5 4V3l5 4L7 17"/>'),clock:S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'),skip:S('<path d="M5 6v12l9-6z"/><path d="M18 6v12"/>'),
+  save:S('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'),wave:S('<path d="M3 12h2l2-5 3 10 3-12 3 9 2-2h3"/>'),image:S('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2 4 3"/>'),
+  type:S('<path d="M5 6V5h14v1M12 5v14M9 19h6"/>'),align:S('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'),reset:S('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"/><path d="M4 4v4.7h4.7"/>'),
+  hand:S('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5.2-3L4 15.5a1.6 1.6 0 0 1 2.7-1.6L8 15"/>'),
+  eye:S('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),blur:S('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".5"/><circle cx="12" cy="12" r="9.5" opacity=".25"/>'),
+  phone:S('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),trash:S('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  layers:S('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),speed:S('<path d="M5 18a8 8 0 1 1 14 0"/><path d="m12 13 4-4"/>'),vol:S('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  translate:S('<path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6 7.5"/><path d="m13 21 4-9 4 9M14.5 18h5"/>')
+ };
+
+ /* ===== 1. Pestañas de arriba con la píldora animada del dock ===== */
+ const nav=document.querySelector('.nav');
+ if(nav&&!nav.querySelector('.v5-pill')){
+  const pill=document.createElement('i');pill.className='v5-pill';nav.prepend(pill);
+  let raf=0;const syncPill=()=>{raf=0;const a=nav.querySelector('button.active');if(!a){pill.style.opacity='0';return}
+   pill.style.opacity='1';nav.style.setProperty('--v5-x',a.offsetLeft+'px');nav.style.setProperty('--v5-w',a.offsetWidth+'px')};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(syncPill)};
+  new MutationObserver(kick).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',kick,{passive:true});
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTimeout(()=>b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}),40);kick()});
+  kick();setTimeout(kick,400);
+ }
+
+ /* ===== 2. Reproductor: menú lateral, puntos de espera, transición entre canciones ===== */
+ const P=$('auPoster'),audioEl=$('audio');
+ if(P&&!P.querySelector('.v5-fly')){
+  P.insertAdjacentHTML('beforeend',`<div class="v5-scrim"></div><button class="v5-flybtn" aria-label="Más opciones">${ICO.up}</button><div class="v5-fly" role="menu"></div><div class="v5-dots" aria-hidden="true"><b></b><b></b><b></b></div>`);
+  const fly=P.querySelector('.v5-fly');
+  const clickAu=k=>{const b=P.querySelector(`[data-au="${k}"]`);if(b){b.click();return true}return false};
+  const items=[
+   ['Letras',ICO.lyrics,()=>{P.classList.toggle('lyr-full')},()=>P.classList.contains('lyr-full')],
+   ['Cola',ICO.queue,()=>{clickAu('queue')}],
+   ['Aleatorio',ICO.shuffle,()=>{if(!clickAu('shuffle'))$('shuffle')?.click()},()=>typeof shuffleOn!=='undefined'&&!!shuffleOn],
+   ['Repetir',ICO.repeat,()=>{$('repeat')?.click()},()=>typeof repeatOn!=='undefined'&&!!repeatOn],
+   ['Otro menú',ICO.more,()=>{$('auMenuBtn')?.click()}],
+   ['Girar',ICO.rotate,()=>{P.classList.toggle('v5-rot')},()=>P.classList.contains('v5-rot')],
+   ['Editar reproductor',ICO.edit,()=>{try{window.auPoster.openEditor()}catch(_){}}]
+  ];
+  const paintFly=()=>{fly.innerHTML=items.map((it,i)=>`<button style="--i:${i}" class="${it[3]&&it[3]()?'on':''}" data-i="${i}">${it[0]}<i>${it[1]}</i></button>`).join('')};
+  const setFly=o=>{if(o)paintFly();P.classList.toggle('v5-fly',o)};
+  P.querySelector('.v5-flybtn').onclick=e=>{e.stopPropagation();setFly(!P.classList.contains('v5-fly'))};
+  P.querySelector('.v5-scrim').onclick=()=>setFly(false);
+  fly.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.stopPropagation();const it=items[+b.dataset.i];setFly(false);setTimeout(it[2],60)});
+  new MutationObserver(()=>{if(!P.classList.contains('open')&&P.classList.contains('v5-fly'))P.classList.remove('v5-fly')}).observe(P,{attributes:true,attributeFilter:['aria-hidden']});
+
+  // Puntos "• • •" mientras no hay letra (intro o instrumental)
+  const dots=P.querySelector('.v5-dots'),bs=[...dots.children];let draf=0,last=0,gapOn=false;
+  function gapState(){
+   const rows=(typeof laLyricRows!=='undefined'&&Array.isArray(laLyricRows))?laLyricRows:[];
+   const s=(typeof songs!=='undefined'&&typeof current!=='undefined')?songs[current]:null;
+   if(!rows.length||!s||!s.syncedLyrics)return null;
+   const t=audioEl.currentTime||0;let idx=-1;for(let i=0;i<rows.length;i++){if(Number(rows[i].time)<=t)idx=i;else break}
+   const next=rows[idx+1],nt=next?Number(next.time):Infinity;
+   if(idx<0){const st=Number(rows[0].time);return st>2.5&&t<st-.25?{a:0,b:st,t}:null}
+   const lastW=P.querySelector('#auLyrics .au-line.on .au-w:last-child'),end=lastW?+lastW.dataset.e:Number(rows[idx].time)+4;
+   return t>end+1.2&&nt-t>2.2?{a:end+1.2,b:nt,t}:null;
+  }
+  function dotsLoop(now){
+   draf=0;if(!P.classList.contains('open')||document.hidden)return;
+   if(now-last>66){last=now;const g=gapState();const on=!!g;
+    if(on!==gapOn){gapOn=on;P.classList.toggle('v5-gap',on);
+     if(on){const L=$('auLyrics'),pr=P.getBoundingClientRect(),lr=L?L.getBoundingClientRect():null;if(lr&&lr.height)dots.style.top=Math.round(lr.top-pr.top+lr.height*.38)+'px'}}
+    if(g){const p=Math.max(0,Math.min(1,(g.t-g.a)/Math.max(.1,g.b-g.a-.3)));bs.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,p*3-i)).toFixed(2)))}}
+   if(!audioEl.paused)draf=requestAnimationFrame(dotsLoop);
+  }
+  const dKick=()=>{if(!draf)draf=requestAnimationFrame(dotsLoop)};
+  ['play','seeked','loadedmetadata'].forEach(ev=>audioEl.addEventListener(ev,dKick));
+  new MutationObserver(dKick).observe(P,{attributes:true,attributeFilter:['class']});
+
+  // Transición entre canciones
+  let swapT=0,lastSrc='';
+  audioEl.addEventListener('loadstart',()=>{
+   if(audioEl.currentSrc===lastSrc)return;lastSrc=audioEl.currentSrc;
+   P.classList.remove('v5-swap');void P.offsetWidth;P.classList.add('v5-swap');document.body.classList.add('v5-swap-mini');
+   clearTimeout(swapT);swapT=setTimeout(()=>{P.classList.remove('v5-swap');document.body.classList.remove('v5-swap-mini')},950);
+  });
+ }
+
+ /* ===== 3. Water: cáusticas en WebGL a baja resolución (barato) ===== */
+ (function water(){
+  const c=document.createElement('canvas');c.id='v5Water';document.body.prepend(c);
+  const gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl)return;
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision mediump float;uniform vec2 r;uniform float t;
+   void main(){vec2 uv=gl_FragCoord.xy/r;float tt=t*.28+23.;vec2 p=mod(uv*vec2(r.x/r.y,1.)*6.28318*1.15,6.28318)-250.;vec2 i=p;float c=1.;
+    for(int n=0;n<5;n++){float ti=tt*(1.-(3.5/float(n+1)));i=p+vec2(cos(ti-i.x)+sin(ti+i.y),sin(ti-i.y)+cos(ti+i.x));
+     c+=1./length(vec2(p.x/(sin(i.x+ti)/.005),p.y/(cos(i.y+ti)/.005)));}
+    c/=5.;c=1.17-pow(c,1.4);float l=clamp(pow(abs(c),8.),0.,1.);
+    vec3 deep=mix(vec3(.01,.12,.22),vec3(.04,.34,.5),uv.y);vec3 col=deep+vec3(.6,.9,1.)*l*.6;
+    col*=.9+.1*sin(uv.y*5.+t*.5);gl_FragColor=vec4(col,1.);}`;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t');
+  const size=()=>{const k=.35;c.width=Math.max(64,Math.round(innerWidth*k));c.height=Math.max(64,Math.round(innerHeight*k));gl.viewport(0,0,c.width,c.height);gl.uniform2f(ur,c.width,c.height)};
+  size();addEventListener('resize',size,{passive:true});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0,lt=0;const t0=performance.now();
+  const on=()=>html.dataset.appearance==='water';
+  function frame(now){raf=0;if(!on()||document.hidden)return;if(now-lt>33){lt=now;gl.uniform1f(ut,(now-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}if(!reduced)raf=requestAnimationFrame(frame)}
+  const kick=()=>{if(on()&&!raf)raf=requestAnimationFrame(frame)};
+  new MutationObserver(kick).observe(html,{attributes:true,attributeFilter:['data-appearance']});document.addEventListener('visibilitychange',kick);kick();
+ })();
+
+ /* ===== 4. Silver: reflejo que sigue el dedo o la inclinación del teléfono ===== */
+ (function silver(){
+  const d=document.createElement('div');d.id='v5Silver';document.body.prepend(d);
+  let raf=0,tx=0,ty=0;const set=()=>{raf=0;d.style.setProperty('--sx',tx.toFixed(3));d.style.setProperty('--sy',ty.toFixed(3))};
+  const on=()=>html.dataset.appearance==='silver';
+  const upd=(x,y)=>{if(!on())return;tx=Math.max(-1,Math.min(1,x));ty=Math.max(-1,Math.min(1,y));if(!raf)raf=requestAnimationFrame(set)};
+  addEventListener('pointermove',e=>upd(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
+  addEventListener('deviceorientation',e=>{if(e.gamma!=null)upd(e.gamma/35,(e.beta-45)/45)},{passive:true});
+ })();
+
+ /* ===== 5. Ajustes: iconos a las opciones que no tenían, recomendado y tarjetas ===== */
+ const RULES=[[/bluetooth/i,'bt'],[/temporizador|tiempo|desfase|espera/i,'clock'],[/silencio|saltar|siguiente|omitir/i,'skip'],[/guardar|estado|caché|cache|almacen/i,'save'],
+  [/cola/i,'queue'],[/aleatorio/i,'shuffle'],[/repetir|bucle/i,'repeat'],[/transici|crossfade|mezcla|fade|fundido/i,'wave'],[/canvas|carátula|portada|fondo|imagen/i,'image'],
+  [/letra|lyrics|romaniz|traduc/i,'translate'],[/tamaño|tipograf|fuente|font/i,'type'],[/alinea/i,'align'],[/restablecer|reset/i,'reset'],[/gesto|deslizar|dedo/i,'hand'],
+  [/visualizador|vista previa|mostrar/i,'eye'],[/desenfoque|blur|cristal|glass/i,'blur'],[/pantalla|wake|teléfono/i,'phone'],[/eliminar|limpiar/i,'trash'],[/velocidad/i,'speed'],
+  [/volumen/i,'vol'],[/ecualiz|audio|dac|frecuencia|resampl|salida|passthrough|calidad/i,'eq'],[/animaci|efecto|brillo|resplandor/i,'sparkle'],[/barra|interfaz|capa/i,'layers'],[/reproduc/i,'play']];
+ function iconizeBadges(){
+  document.querySelectorAll('#settings .mrow>.mbadge:not(.v5-ic)').forEach(bd=>{
+   const t=bd.parentElement.querySelector('.mtext strong')?.textContent||'';const r=RULES.find(([re])=>re.test(t));
+   if(r&&!bd.querySelector('svg')){bd.dataset.orig=bd.textContent;bd.innerHTML=ICO[r[1]];bd.classList.add('v5-ic')}
+  });
+ }
+ iconizeBadges();
+ document.addEventListener('click',e=>{if(e.target.closest('#settings'))setTimeout(iconizeBadges,120)},true);
+ const openTab=k=>{const b=document.querySelector(`#settings .settings-nav [data-settings-tab="${k}"]`);if(b)b.click()};
+ const st=$('settings'),search=st?.querySelector('.sl-search');
+ if(st&&!st.querySelector('.v5-reco')){
+  const reco=document.createElement('div');reco.className='v5-reco';
+  reco.innerHTML=`<h4>Recomendado para ti</h4>
+   <button data-go="lyrics"><i>${ICO.sparkle}</i><span><strong>Prueba los efectos de letra</strong><small>Ajustes › Letras</small></span></button>
+   <button data-go="appearance"><i>${ICO.folder}</i><span><strong>Organiza tus playlists en carpetas</strong><small>Ajustes › Personalización</small></span></button>
+   <button data-go="appearance" data-lang><i>${ICO.globe}</i><span><strong>Cambia el idioma de la app</strong><small>Ajustes › Personalización</small></span></button>`;
+  (search||st.querySelector('.settings-nav'))?.insertAdjacentElement(search?'afterend':'beforebegin',reco);
+  reco.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;openTab(b.dataset.go);if(b.hasAttribute('data-lang'))setTimeout(()=>$('v5LangCard')?.scrollIntoView({block:'center',behavior:'smooth'}),250)});
+ }
+ const audioPanel=document.querySelector('[data-settings-panel="audio"]');
+ if(audioPanel&&!audioPanel.querySelector('.v5-cards')){
+  const cards=document.createElement('div');cards.className='v5-cards';
+  const eqOn=()=>typeof eqEnabled!=='undefined'&&eqEnabled;
+  cards.innerHTML=`<button class="v5-card" data-c="eq"><small class="v5-eqst">${eqOn()?'Activado':'Apagado'}</small><strong>Ecualizador</strong>
+    <svg class="art" viewBox="0 0 120 110"><path d="M30 10v100M60 10v100M90 10v100"/><circle cx="30" cy="62" r="11"/><circle cx="60" cy="34" r="11"/><circle cx="90" cy="70" r="11"/></svg></button>
+   <button class="v5-card" data-c="tr"><small>Crossfade · CrossMix</small><strong>Transiciones</strong><svg class="art" viewBox="0 0 120 110"><path d="M20 20l80 70M100 20 20 90"/></svg></button>`;
+  const h=audioPanel.querySelector(':scope>h3');if(h)h.after(cards);else audioPanel.prepend(cards);
+  cards.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='eq'){if(typeof page==='function')page('equalizer')}else openTab('transitions')});
+  const sync=()=>{const s=cards.querySelector('.v5-eqst');if(s)s.textContent=eqOn()?'Activado':'Apagado'};
+  document.addEventListener('click',()=>setTimeout(sync,80),true);
+ }
+
+ /* ===== 6. Idioma: Español / English ===== */
+ const D={"Listas de reproducción":"Playlists","Pistas":"Tracks","Álbumes":"Albums","Artistas":"Artists","Carpetas":"Folders","Vídeos":"Videos","Favoritos":"Favorites","Ecualizador":"Equalizer",
+ "Tu música":"Your music","Tu colección, organizada a tu manera":"Your collection, organized your way","Fecha añadido":"Date added","Artista":"Artist","Nombre":"Name","Álbum":"Album","Carpeta":"Folder",
+ "Fecha de modificación":"Date modified","Duración":"Duration","Personalizado":"Custom","＋ Importar carpeta":"＋ Import folder","＋ Añadir vídeos":"＋ Add videos","Cerrar":"Close","Reproduciendo":"Now playing",
+ "Elige una canción":"Pick a song","Tu biblioteca aparecerá aquí":"Your library will appear here","En cola":"Up next","Tus siguientes pistas":"Your next tracks","Letras":"Lyrics","Buscar letras":"Find lyrics",
+ "＋ Cargar .LRC":"＋ Load .LRC","Playlists":"Playlists","Organiza tus canciones a tu manera":"Organize your songs your way","Nueva playlist":"New playlist","Crea una lista para tu música.":"Create a list for your music.",
+ "Crear lista":"Create list","Crear playlist":"Create playlist","Tus listas":"Your lists","Activar":"Enable","Restablecer":"Reset","Configuración":"Settings","Tu espacio, tu sonido, tus reglas.":"Your space, your sound, your rules.",
+ "Reproducción":"Playback","Audio":"Audio","Transiciones":"Transitions","Personalización":"Personalization","Gestos":"Gestures","Interfaz":"Interface","Biblioteca":"Library","Rendimiento":"Performance","Acerca de":"About",
+ "Reproductor":"Player","Canvas":"Canvas","Mientras escuchas":"While listening","Seguir reproduciendo al cerrar":"Keep playing when closed","Reproducir junto a otras aplicaciones":"Play alongside other apps",
+ "Reanudar al conectar Bluetooth":"Resume on Bluetooth connect","Guardar el último estado del reproductor":"Save last player state","Omitir silencios":"Skip silence","Continuar con la siguiente canción":"Continue to next song",
+ "Reproducción automática al elegir canción":"Autoplay when picking a song","No saltar si falla la reproducción":"Don't skip on playback error","Tiempo de espera de salto":"Skip timeout","Cola de reproducción":"Play queue",
+ "Al final de la cola":"End of queue","Reproducir después":"Play next","Reproducir ahora":"Play now","Iniciar en modo aleatorio":"Start in shuffle mode","Repetir canción al terminar":"Repeat song when finished",
+ "Temporizador de apagado":"Sleep timer","Apagado":"Off","Relacionado":"Related","Carátulas animadas":"Animated covers","Habilitar canvas animado":"Enable animated canvas","Desactivado":"Disabled",
+ "Transición entre portadas":"Cover transition","Fundido":"Fade","Deslizamiento":"Slide","Corte directo":"Hard cut","Gestión de caché":"Cache management","Limpiar caché":"Clear cache","Animación de letras":"Lyrics animation",
+ "Sin animación":"No animation","Velocidad de animación":"Animation speed","Sincronización":"Sync","Corrección de desfase":"Offset correction","Buscar letras automáticamente":"Find lyrics automatically",
+ "Idioma y estilo":"Language & style","Romanización":"Romanization","Traducción":"Translation","Resplandor de alta calidad":"High-quality glow","Letras tintadas":"Tinted lyrics","Tipografía de letras":"Lyrics typography",
+ "Tamaño de letra":"Font size","Alineación":"Alignment","Izquierda":"Left","Centro":"Center","Derecha":"Right","Restablecer letras":"Reset lyrics","Ajustes":"Settings","No conectado":"Not connected","Modo exclusivo":"Exclusive mode",
+ "En el reproductor":"In the player","Insignia de formato de audio":"Audio format badge","Mostrar frecuencia de muestreo":"Show sample rate","Calidad":"Quality","Volumen general":"Master volume","Velocidad de reproducción":"Playback speed",
+ "Calidad original":"Original quality","Abrir ecualizador":"Open equalizer","Restablecer audio":"Reset audio","Lineal":"Linear","Frenado de vinilo":"Vinyl brake","Restablecer transiciones":"Reset transitions",
+ "Personalizar":"Customize","Íconos":"Icons","Selector de iconos":"Icon picker","Línea":"Line","Tipografía":"Typography","Fuente":"Font","Sistema":"System","Monoespaciada":"Monospace","Peso":"Weight","Escala":"Scale",
+ "Portadas":"Covers","Bordes de portada":"Cover borders","Color del borde":"Border color","Fondo de pantalla":"Wallpaper","Fondo personalizado":"Custom background","Elegir imagen":"Choose image","Quitar":"Remove",
+ "Desenfoque del fondo":"Background blur","Oscurecido":"Dimming","Estilos de interfaz":"Interface styles","Estilos de reproductor":"Player styles","Cápsula":"Capsule","Cristal flotante":"Floating glass","Estilos de Inicio":"Home styles",
+ "Clásico":"Classic","Estilo de inicio":"Home style","Compacto":"Compact","Barra":"Bar","Portada difusa":"Blurred cover","Oscuro":"Dark","Vinilo":"Vinyl","Vinilo claro":"Light vinyl","Abrir editor del reproductor":"Open player editor",
+ "Estilo visual":"Visual style","Estilo":"Style","Blanco perlado":"Pearl white","Aurora Boreal":"Northern Lights","Modo de color":"Color mode","Según el dispositivo":"Follow device","Claro":"Light","Color de acento":"Accent color",
+ "Azul":"Blue","Violeta":"Violet","Menta":"Mint","Rosa":"Pink","Mi color":"My color","Efectos de cristal (blur)":"Glass effects (blur)","Intensidad del cristal":"Glass intensity","Animaciones de ambiente":"Ambient animations",
+ "Brillo metálico Silver":"Silver metallic shine","Restablecer apariencia":"Reset appearance","Gesto":"Gesture","Deslizar a la derecha":"Swipe right","Deslizar a la izquierda":"Swipe left","Acción":"Action",
+ "Añadir / quitar de favoritos":"Add / remove favorite","Añadir a playlist":"Add to playlist","Nada":"Nothing","Añadir a la cola":"Add to queue","Sensibilidad de gestos":"Gesture sensitivity","Media":"Medium","Restablecer gestos":"Reset gestures",
+ "Barras del reproductor":"Player bars","Barra superior en el reproductor":"Top bar in player","Barra inferior en el reproductor":"Bottom bar in player","Mostrar reloj en la barra superior":"Show clock in top bar",
+ "Desenfoque":"Blur","Desenfoque progresivo":"Progressive blur","Calidad del desenfoque":"Blur quality","Bajo":"Low","Alto":"High","Intensidad del desenfoque":"Blur intensity","Desenfoque de elementos":"Element blur",
+ "Animaciones":"Animations","Curva de animación":"Animation curve","Suave":"Smooth","Elástica":"Elastic","General":"General","Mostrar mini reproductor":"Show mini player","Interfaz compacta":"Compact interface",
+ "Mantener la pantalla encendida":"Keep screen on","Mostrar visualizador":"Show visualizer","Mostrar vista previa de letra":"Show lyrics preview","Accesibilidad":"Accessibility","Biblioteca musical":"Music library",
+ "Examinar carpetas":"Browse folders","＋ Añadir canciones":"＋ Add songs","Almacenamiento y copias":"Storage & backups","Exportar playlists":"Export playlists","Importar copia":"Import backup","Eliminar todas las playlists":"Delete all playlists",
+ "Optimización":"Optimization","Reducir efectos visuales":"Reduce visual effects","Caché en memoria":"Memory cache","Limpiar":"Clear","Datos y preferencias":"Data & preferences","Restablecer todo":"Reset everything","Privacidad":"Privacy",
+ "Nada reproduciéndose":"Nothing playing","Añade música para comenzar":"Add music to get started","Añadir canciones":"Add songs","Añadir seleccionadas":"Add selected","Tu biblioteca":"Your library","A continuación":"Up next",
+ "Editar reproductor":"Edit player","Listo":"Done","Estilos":"Styles","Editar":"Edit","Establecer":"Set","¡Hola de nuevo!":"Welcome back!","Tiempo total de escucha":"Total listening time","Ver estadísticas":"View stats",
+ "Aleatorio":"Shuffle","Reproducir":"Play","Buscar canciones, artistas o álbumes…":"Search songs, artists or albums…","Buscar canciones, artistas o álbumes...":"Search songs, artists or albums...","Volver":"Back","Repetir":"Repeat",
+ "Nombre de la playlist":"Playlist name","Ocultar":"Hide","Anterior":"Previous","Siguiente":"Next","Menú":"Menu","Reiniciar":"Restart","Compartir":"Share","Cola":"Queue","Letra completa":"Full lyrics","Inicio":"Home","Buscar":"Search",
+ "Reproducir siguiente":"Play next","Quitar de esta playlist":"Remove from this playlist","Añadir todo a la cola":"Add all to queue","Eliminar playlist":"Delete playlist","Mover a carpeta":"Move to folder","Pausa":"Pause","Seguir":"Resume",
+ "Buscar en esta playlist":"Search this playlist","Sin carpeta":"No folder","Vista de playlists":"Playlist view","Lista":"List","Cuadrícula":"Grid","Columnas":"Columns","Canciones dentro de la playlist":"Songs inside a playlist",
+ "Desvanecer encabezados":"Fade headers","Efecto en el reproductor":"Player effect","Palabra por palabra":"Word by word","Brillo":"Glow","Neón":"Neon","Rebote":"Bounce","Ola":"Wave","Clásico (línea completa)":"Classic (full line)",
+ "Otro menú":"Other menu","Girar":"Rotate","Recomendado para ti":"Recommended for you","Prueba los efectos de letra":"Try the lyrics effects","Organiza tus playlists en carpetas":"Organize playlists into folders",
+ "Cambia el idioma de la app":"Change the app language","Activado":"On","Idioma":"Language","Elige el idioma de la interfaz.":"Choose the interface language.","Esta canción no tiene letra sincronizada.":"This song has no synced lyrics.",
+ "Buscar letra":"Find lyrics","Cargar .LRC":"Load .LRC","Archivo local":"Local file","Desconocido":"Unknown","Buscar ajustes…":"Search settings…","Buscar ajustes...":"Search settings...","Tu perfil":"Your profile",
+ "Perfil, estadísticas y tarjeta":"Profile, stats and card","Diseño, gestos y temporizador":"Design, gestures and timer","Aleatorio, repetir y cola":"Shuffle, repeat and queue","Carátulas animadas y fuentes":"Animated covers and sources",
+ "Animación, idioma y sincronía":"Animation, language and sync","Volumen, velocidad y ecualizador":"Volume, speed and equalizer","Crossfade, CrossMix y curvas":"Crossfade, CrossMix and curves","Tema, colores y cristal":"Theme, colors and glass",
+ "Deslizamientos y reproductor":"Swipes and player","Animaciones y detalles":"Animations and details","Orden y carpetas":"Order and folders","Ajustes finos de la interfaz":"Fine interface tweaks","Versión y créditos":"Version and credits",
+ "Nueva playlist ":"New playlist","Canciones":"Songs","FIN DE LÍNEA":"END OF LINE","CANCIONES":"SONGS","MINUTOS":"MINUTES","Opciones":"Options"};
+ const R={};for(const k in D)R[D[k]]=k;
+ const SKIP='script,style,#auLyrics,#auFLyrics,#auNLyrics,#lyricsLines,.info strong,.pl-meta strong,[data-au="title"],[data-au="artist"],.pl3-hero h2,#dockTitle,#bigTitle,#miniTitle,textarea,input';
+ const done=new Set();let lang=ls.get('lang','es'),mo=null,pend=new Set(),praf=0;
+ function trNode(n){
+  if(n.nodeType===3){const raw=n.data,t=raw.trim();if(!t||t.length>60)return;const p=n.parentElement;if(!p||p.closest(SKIP))return;
+   const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/);const tgt=lang==='en'?D[t]:R[t];if(tgt&&tgt!==t){n.data=m[1]+tgt+m[3];done.add(n)}return}
+  if(n.nodeType!==1||n.closest?.(SKIP))return;
+  for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute?.(a);if(!v)continue;const tgt=lang==='en'?D[v.trim()]:R[v.trim()];if(tgt)n.setAttribute(a,tgt)}
+ }
+ function walk(root){
+  if(!root)return;if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;trNode(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))trNode(n);
+ }
+ function flush(){praf=0;if(mo)mo.disconnect();try{pend.forEach(walk)}finally{pend.clear();observe()}}
+ function observe(){if(lang!=='en')return;if(!mo)mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')pend.add(m.target);else m.addedNodes.forEach(x=>pend.add(x))}if(!praf)praf=requestAnimationFrame(flush)});
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
+ function applyLang(l){
+  lang=l;ls.set('lang',l);html.lang=l;if(mo)mo.disconnect();walk(document.body);if(l==='en')observe();
+  document.querySelectorAll('.v5-lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+ }
+ const appPanel=document.querySelector('[data-settings-panel="appearance"]');
+ if(appPanel&&!$('v5LangCard')){
+  const h=appPanel.querySelector('.mpage-title');
+  const card=document.createElement('div');card.className='settings-card mcard';card.id='v5LangCard';
+  card.innerHTML=`<h3>Idioma</h3><div class="mrow"><span class="mbadge v5-ic">${ICO.globe}</span><div class="mtext"><strong>Idioma</strong><small>Elige el idioma de la interfaz.</small></div>
+   <div class="mctrl v5-lang"><button data-l="es">Español</button><button data-l="en">English</button></div></div>`;
+  h?h.after(card):appPanel.prepend(card);
+  card.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){applyLang(b.dataset.l);toast(b.dataset.l==='en'?'Language: English':'Idioma: Español')}});
+ }
+ if(lang==='en')applyLang('en');else document.querySelectorAll('.v5-lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==='es'));
+})();
+</script>
