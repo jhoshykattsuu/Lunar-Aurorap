@@ -8929,14 +8929,20 @@ body.la-custom-wallpaper .page,body.la-custom-wallpaper .panel,body.la-custom-wa
  });
  // Re-run the same page transition for programmatic navigation (playlists, settings, etc.).
  const pages=document.querySelectorAll('.page');
+ // Solo cuando una página PASA a estar activa. Antes se ejecutaba en cada cambio de clase y
+ // classList.remove() reescribía el atributo aunque no hubiera nada que quitar: el observador se
+ // volvía a disparar a sí mismo sin fin y la app se congelaba (por ejemplo al abrir Ajustes).
  const pageObserver=new MutationObserver(records=>{
   for(const rec of records){
    if(rec.attributeName!=='class')continue;
-   const el=rec.target;
-   if(el.classList.contains('active')){el.classList.remove('la-page-leave');el.style.animation='none';void el.offsetWidth;el.style.animation='';}
+   const el=rec.target,was=/(^|\s)active(\s|$)/.test(rec.oldValue||'');
+   if(!was&&el.classList.contains('active')){
+    if(el.classList.contains('la-page-leave'))el.classList.remove('la-page-leave');
+    el.style.animation='none';void el.offsetWidth;el.style.animation='';
+   }
   }
  });
- pages.forEach(p=>pageObserver.observe(p,{attributes:true,attributeFilter:['class']}));
+ pages.forEach(p=>pageObserver.observe(p,{attributes:true,attributeFilter:['class'],attributeOldValue:true}));
  requestAnimationFrame(()=>requestAnimationFrame(syncPill));
 })();
 </script>
@@ -9451,6 +9457,18 @@ html[data-pl-songs="grid"] body #playlistDetail.pl3 #playlistDetailSongs .song.p
 html[data-pl-songs="grid"] body #playlistDetail.pl3 #playlistDetailSongs .song.pl3-row .icon{width:34px!important;height:34px!important}
 html[data-pl-songs="grid"] body #playlistDetail.pl3 #playlistDetailSongs .song.pl3-row .icon svg{width:20px;height:20px}
 html[data-pl-songs="grid"] body #playlistDetail.pl3 #playlistDetailSongs .pl3-empty{grid-column:1/-1}
+/* ---------- Arreglos tras probarlo en local ---------- */
+/* El reproductor a pantalla completa quedaba debajo del mini reproductor y la barra inferior (ya pasaba en el original) */
+body:has(#auPoster.open) .la-bottom-nav,body:has(#auPoster.open) #miniPlayer,body:has(#auPoster.open) .nav{visibility:hidden!important;pointer-events:none!important}
+#auPoster.open{z-index:120}
+/* El botón de salir (#laPosterExit) estaba encima del botón de menú: menú a la izquierda, salir a la derecha con ⌄ */
+#auPoster .au-menu-btn{right:auto!important;left:14px}
+#auPoster #laPosterExit{width:42px;height:42px;top:calc(10px + var(--au-safe-t,0px));background:rgba(255,255,255,.16)!important}
+/* overflow-x:hidden en body rompía position:sticky; clip recorta igual sin crear contenedor de scroll */
+html body.la-playlist-detail{overflow-x:clip!important;overflow-y:visible!important}
+/* El título de la playlist salía gris oscuro por una regla del tema */
+#playlistDetail#playlistDetail#playlistDetail.pl3 .pl3-hero h2{color:#fff!important}
+#playlistDetail#playlistDetail#playlistDetail.pl3 .pl3-hero p{color:rgba(255,255,255,.66)!important}
 </style>
 <script id="la-v4-js">
 (()=>{
@@ -9473,6 +9491,7 @@ html[data-pl-songs="grid"] body #playlistDetail.pl3 #playlistDetailSongs .pl3-em
    if(nx&&IC.nextL){nx.dataset.ic='nextL';nx.innerHTML=IC.nextL}
   }
   const mb=$('auMenuBtn');if(mb&&IC.more){mb.dataset.ic='more';mb.innerHTML=IC.more}
+  const ex=$('laPosterExit');if(ex)ex.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  }catch(_){}
 
  /* ---------- Iconos de Ajustes repetidos: cada sección con el suyo ---------- */
