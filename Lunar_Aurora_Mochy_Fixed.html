@@ -8906,48 +8906,6 @@ body.la-custom-wallpaper .page,body.la-custom-wallpaper .panel,body.la-custom-wa
 @media(prefers-reduced-motion:reduce){.page.active,.page.la-page-leave,#expandedDock.open .dock-cover{animation:none!important}.nav::before,.miniPlayer,#expandedDock{transition:none!important}}
 </style>
 
-<script id="lunarMochyDockMotion">
-(()=>{
- const root=document.documentElement, nav=document.querySelector('.nav');
- if(!nav)return;
- const syncPill=()=>{
-  const active=nav.querySelector('button.active');if(!active)return;
-  const x=active.offsetLeft-nav.scrollLeft,w=active.offsetWidth;
-  nav.style.setProperty('--la-pill-x',`${x}px`);nav.style.setProperty('--la-pill-w',`${w}px`);
- };
- const observer=new MutationObserver(()=>requestAnimationFrame(syncPill));
- observer.observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
- nav.addEventListener('scroll',syncPill,{passive:true});
- window.addEventListener('resize',syncPill,{passive:true});
- nav.addEventListener('click',e=>{
-  const btn=e.target.closest('button[data-page]');if(!btn)return;
-  const current=document.querySelector('.page.active');
-  if(current&&current.id!==btn.dataset.page){
-   current.classList.remove('la-page-leave');
-   void current.offsetWidth;current.classList.add('la-page-leave');
-   setTimeout(()=>current.classList.remove('la-page-leave'),210);
-  }
-  setTimeout(syncPill,0);
- });
- // Re-run the same page transition for programmatic navigation (playlists, settings, etc.).
- const pages=document.querySelectorAll('.page');
- // Solo cuando una página PASA a estar activa. Antes se ejecutaba en cada cambio de clase y
- // classList.remove() reescribía el atributo aunque no hubiera nada que quitar: el observador se
- // volvía a disparar a sí mismo sin fin y la app se congelaba (por ejemplo al abrir Ajustes).
- const pageObserver=new MutationObserver(records=>{
-  for(const rec of records){
-   if(rec.attributeName!=='class')continue;
-   const el=rec.target,was=/(^|\s)active(\s|$)/.test(rec.oldValue||'');
-   if(!was&&el.classList.contains('active')){
-    if(el.classList.contains('la-page-leave'))el.classList.remove('la-page-leave');
-    el.style.animation='none';void el.offsetWidth;el.style.animation='';
-   }
-  }
- });
- pages.forEach(p=>pageObserver.observe(p,{attributes:true,attributeFilter:['class'],attributeOldValue:true}));
- requestAnimationFrame(()=>requestAnimationFrame(syncPill));
-})();
-</script>
 
 
 <style id="lunar-aurora-bottom-dock-layout">
@@ -9845,14 +9803,14 @@ html:root[data-appearance="water"] .nav button.active{color:#063a52!important}
  "Animación, idioma y sincronía":"Animation, language and sync","Volumen, velocidad y ecualizador":"Volume, speed and equalizer","Crossfade, CrossMix y curvas":"Crossfade, CrossMix and curves","Tema, colores y cristal":"Theme, colors and glass",
  "Deslizamientos y reproductor":"Swipes and player","Animaciones y detalles":"Animations and details","Orden y carpetas":"Order and folders","Ajustes finos de la interfaz":"Fine interface tweaks","Versión y créditos":"Version and credits",
  "Nueva playlist ":"New playlist","Canciones":"Songs","FIN DE LÍNEA":"END OF LINE","CANCIONES":"SONGS","MINUTOS":"MINUTES","Opciones":"Options"};
- const R={};for(const k in D)R[D[k]]=k;
+ const R={};for(const k in D)if(!(D[k] in R))R[D[k]]=k;const ORIG=new WeakMap();
  const SKIP='script,style,#auLyrics,#auFLyrics,#auNLyrics,#lyricsLines,.info strong,.pl-meta strong,[data-au="title"],[data-au="artist"],.pl3-hero h2,#dockTitle,#bigTitle,#miniTitle,textarea,input';
  const done=new Set();let lang=ls.get('lang','es'),mo=null,pend=new Set(),praf=0;
  function trNode(n){
   if(n.nodeType===3){const raw=n.data,t=raw.trim();if(!t||t.length>60)return;const p=n.parentElement;if(!p||p.closest(SKIP))return;
-   const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/);const tgt=lang==='en'?D[t]:R[t];if(tgt&&tgt!==t){n.data=m[1]+tgt+m[3];done.add(n)}return}
+   const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/);let tgt;if(lang==='en'){tgt=D[t];if(tgt&&tgt!==t)ORIG.set(n,t)}else{tgt=ORIG.get(n)||R[t];ORIG.delete(n)}if(tgt&&tgt!==t){n.data=m[1]+tgt+m[3];done.add(n)}return}
   if(n.nodeType!==1||n.closest?.(SKIP))return;
-  for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute?.(a);if(!v)continue;const tgt=lang==='en'?D[v.trim()]:R[v.trim()];if(tgt)n.setAttribute(a,tgt)}
+  for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute?.(a);if(!v)continue;const k=v.trim(),o=ORIG.get(n);let tgt;if(lang==='en'){tgt=D[k];if(tgt){const q=o||{};q[a]=k;ORIG.set(n,q)}}else{tgt=(o&&o[a])||R[k];if(o)delete o[a]}if(tgt)n.setAttribute(a,tgt)}
  }
  function walk(root){
   if(!root)return;if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;trNode(root);
@@ -9877,5 +9835,82 @@ html:root[data-appearance="water"] .nav button.active{color:#063a52!important}
  if(lang==='en')applyLang('en');else document.querySelectorAll('.v5-lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==='es'));
 })();
 </script>
+<!-- ===== Lunar Aurora v6: transiciones unificadas, Boreal real, contraste Gold, limpieza ===== -->
+<style id="la-v6-css">
+/* --- Una sola animación de paso entre categorías, igual en todos los modos ---
+   Sustituye a laPageEnter/laPageLeave (usaban filter:blur sobre la página entera y se trababa). */
+html body .page.active{animation:v6PageIn .38s cubic-bezier(.22,1,.36,1) both!important;will-change:auto!important}
+html body .page.la-page-leave{animation:none!important}
+@keyframes v6PageIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:none}}
+html body #settings .settings-panel.active{animation:v6PageIn .32s cubic-bezier(.22,1,.36,1) both!important}
+/* Cambio de tema: fundido suave con View Transitions */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){html body .page.active,html body #settings .settings-panel.active{animation:none!important}
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+
+/* --- Menú de playlist: cerrado asomaba como una franja oscura debajo del reproductor --- */
+.pl3-sheet .pl3-menu{transform:translateY(calc(100% + 60px))!important;visibility:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s!important}
+.pl3-sheet.open .pl3-menu{transform:none!important;visibility:visible;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility 0s!important}
+
+/* --- Gold: el dorado claro no se leía sobre los paneles claros --- */
+html:root[data-appearance="black"] .page:not(#player):not(#equalizer) :is(h1,h2,h3,h4,strong,label,.sn-t,.setting-row>span){color:#3b2a0e!important}
+html:root[data-appearance="black"] .page:not(#player):not(#equalizer) :is(p,small,.hint,.muted,.info small,.sn-t small){color:#7a5a24!important}
+html:root[data-appearance="black"] .page:not(#player):not(#equalizer) :is(.slp-card,.sl-prof,[class*="prof"]) :is(h1,h2,h3,h4,strong,small,p,span){color:inherit!important}
+html:root[data-appearance="black"] #miniPlayer strong{color:#f7e7c2!important}html:root[data-appearance="black"] #miniPlayer :is(small,.info span){color:rgba(240,214,160,.78)!important}
+html:root[data-appearance="black"] .page:not(#player):not(#equalizer) .v5-reco i{color:#a87a2c!important;background:rgba(201,156,72,.14)!important}
+
+/* --- Aurora Boreal: cielo nocturno con cortinas de luz en movimiento --- */
+#v6Aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .9s ease;contain:strict}
+:root[data-appearance="aurora"] #v6Aurora{opacity:1}
+#v6Aurora::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 32% 8%,#dff 50%,transparent),radial-gradient(1.4px 1.4px at 58% 22%,#fff 50%,transparent),
+  radial-gradient(1px 1px at 76% 12%,#cfe 50%,transparent),radial-gradient(1.2px 1.2px at 88% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 40%,#bdf 50%,transparent),
+  radial-gradient(1px 1px at 44% 52%,#fff 50%,transparent),radial-gradient(1.3px 1.3px at 68% 46%,#eff 50%,transparent),radial-gradient(1px 1px at 92% 60%,#fff 50%,transparent),
+  radial-gradient(1px 1px at 6% 66%,#dff 50%,transparent),radial-gradient(1px 1px at 36% 76%,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 82% 84%,#cff 50%,transparent);opacity:.75}
+#v6Aurora i{position:absolute;left:-35%;width:170%;height:46%;border-radius:50%;mix-blend-mode:screen;filter:blur(30px);transform-origin:50% 100%;will-change:transform,opacity}
+#v6Aurora i:nth-child(1){top:2%;background:linear-gradient(90deg,transparent 8%,rgba(64,255,170,.62) 30%,rgba(40,220,255,.42) 55%,rgba(64,255,170,.5) 72%,transparent 92%);animation:v6Curtain1 13s ease-in-out infinite alternate}
+#v6Aurora i:nth-child(2){top:16%;height:38%;background:linear-gradient(90deg,transparent 10%,rgba(160,100,255,.62) 35%,rgba(255,110,200,.4) 58%,rgba(130,95,255,.55) 78%,transparent 95%);animation:v6Curtain2 17s ease-in-out infinite alternate}
+#v6Aurora i:nth-child(3){top:34%;height:30%;background:linear-gradient(90deg,transparent 15%,rgba(40,230,200,.4) 40%,rgba(90,255,150,.34) 62%,transparent 90%);animation:v6Curtain3 21s ease-in-out infinite alternate}
+@keyframes v6Curtain1{0%{transform:translate3d(-6%,0,0) skewY(-7deg) scaleY(.85);opacity:.75}50%{opacity:1}100%{transform:translate3d(8%,3%,0) skewY(5deg) scaleY(1.15);opacity:.8}}
+@keyframes v6Curtain2{0%{transform:translate3d(7%,2%,0) skewY(6deg) scaleY(1.1);opacity:.55}100%{transform:translate3d(-7%,-2%,0) skewY(-6deg) scaleY(.85);opacity:.9}}
+@keyframes v6Curtain3{0%{transform:translate3d(-4%,0,0) skewY(-4deg);opacity:.4}100%{transform:translate3d(6%,4%,0) skewY(7deg);opacity:.75}}
+@media(prefers-reduced-motion:reduce){#v6Aurora i{animation:none}}
+html:root[data-appearance="aurora"]{background:radial-gradient(130% 80% at 50% 0%,#0d2140 0%,#071225 45%,#02050d 100%) fixed!important}
+html:root[data-appearance="aurora"] body{background:transparent!important}
+html:root[data-appearance="aurora"] body::before,html:root[data-appearance="aurora"] body::after{opacity:0!important}
+:root[data-appearance="aurora"] .mochy-ambient,:root[data-appearance="aurora"] .la-bubbles,:root[data-appearance="aurora"] .la-caustics{display:none!important}
+html:root[data-appearance="aurora"] .top{background:rgba(6,14,32,.35)!important;border-color:rgba(160,255,220,.16)!important}
+html:root[data-appearance="aurora"] .page:not(#player):not(#equalizer):not(#settings),
+html:root[data-appearance="aurora"] #settings.aurora-pro{background:linear-gradient(180deg,rgba(8,18,40,.74),rgba(5,11,26,.82))!important;border:1px solid rgba(150,255,220,.16)!important;color:#e9f4ff!important;
+  /* sin backdrop-filter: el cielo animado detrás obligaba a re-difuminar en cada fotograma */-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 rgba(190,255,235,.14),0 20px 50px rgba(0,0,0,.35)!important}
+html:root[data-appearance="aurora"] #settings :is(.settings-nav button,.v5-reco,.settings-card,.v5-card,input[type=search],input[type=text],select){background:rgba(255,255,255,.07)!important;border-color:rgba(170,255,225,.16)!important;color:#e9f4ff!important}
+html:root[data-appearance="aurora"] .page:not(#player) :is(h1,h2,h3,h4,strong,label,.sn-t,.setting-row>span){color:#f1f7ff!important}
+html:root[data-appearance="aurora"] .page:not(#player) :is(p,small,.hint,.muted,.sn-t small){color:rgba(205,225,245,.72)!important}
+html:root[data-appearance="aurora"] #settings .setting-row{background:rgba(255,255,255,.06)!important;border-color:rgba(170,255,225,.14)!important}
+html:root[data-appearance="aurora"] #settings .sl-chips button{background:rgba(255,255,255,.08)!important;color:#dfeaff!important;border-color:rgba(170,255,225,.16)!important}
+html:root[data-appearance="aurora"] #settings .sl-chips button.on{background:linear-gradient(135deg,rgba(80,255,180,.3),rgba(130,100,255,.3))!important;color:#fff!important;border-color:rgba(170,255,225,.45)!important}
+html:root[data-appearance="aurora"] #settings ::placeholder{color:rgba(205,225,245,.55)!important}
+html:root[data-appearance="aurora"] .nav button.active{color:#eafff7!important}
+html:root[data-appearance="aurora"] .nav .v5-pill{background:linear-gradient(135deg,rgba(80,255,180,.28),rgba(130,100,255,.26))!important;border-color:rgba(170,255,225,.35)!important;box-shadow:0 0 18px rgba(80,255,180,.25),inset 0 1px rgba(255,255,255,.3)!important}
+</style>
+<script id="la-v6-js">
+(()=>{
+ const root=document.documentElement;
+ /* Cielo de Aurora Boreal */
+ if(!document.getElementById('v6Aurora')){const a=document.createElement('div');a.id='v6Aurora';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i><i></i><i></i>';document.body.prepend(a)}
+ /* Icono que faltaba en Ajustes > Reproductor */
+ const fixIcon=()=>{const sp=document.querySelector('#settings .settings-nav [data-settings-tab="player"]>span:first-child');if(sp&&!sp.querySelector('svg')){const svg=(window.AuI&&window.AuI.disc)||(window.auIC&&window.auIC.disc)||'<svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>';sp.innerHTML=svg}};
+ fixIcon();setTimeout(fixIcon,800);document.addEventListener('click',e=>{if(e.target.closest('.v5-lang'))setTimeout(fixIcon,50)},true);
+ /* Cambio de tema con fundido (View Transitions); sin soporte, cambia igual que antes */
+ let replay=false;
+ document.addEventListener('change',e=>{
+  const t=e.target;if(replay||!t||t.id!=='appearanceSelect'||!document.startViewTransition)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.appearance===t.value)return;
+  e.stopImmediatePropagation();
+  document.startViewTransition(()=>{replay=true;try{t.dispatchEvent(new Event('change',{bubbles:true}))}finally{replay=false}});
+ },true);
+})();
+</script>
+
 </body>
 </html>
